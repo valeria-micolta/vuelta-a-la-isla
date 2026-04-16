@@ -1,0 +1,43 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Users: only the owner can write, all authenticated users can read
+    match /users/{userId} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // Workouts: owner can write their own, all auth users can read
+    match /workouts/{workoutId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null && request.resource.data.userId == request.auth.uid;
+      allow update, delete: if request.auth != null && resource.data.userId == request.auth.uid;
+    }
+
+    // Expenses: all auth users can read, any auth user can create (group expense)
+    match /expenses/{expenseId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null;
+      allow update, delete: if request.auth != null;
+    }
+
+    // Settlements: all auth users can read/write
+    match /settlements/{settlementId} {
+      allow read, write: if request.auth != null;
+    }
+
+    // Packing items: owner can write, all auth users can read
+    match /packingItems/{itemId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null && request.resource.data.userId == request.auth.uid;
+      allow update, delete: if request.auth != null && resource.data.userId == request.auth.uid;
+    }
+
+    // Itinerary: all auth users can read, no client writes (admin only via seed)
+    match /itinerary/{entryId} {
+      allow read: if request.auth != null;
+      allow write: if false;
+    }
+  }
+}
