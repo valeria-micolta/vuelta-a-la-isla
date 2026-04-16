@@ -6,7 +6,6 @@ import { useAuth } from '../contexts/AuthContext'
 import { formatCOPCompact } from '../utils/formatCOP'
 import Avatar from '../components/Avatar'
 import { CardSkeleton } from '../components/Skeleton'
-import RunnerHome from '../components/RunnerHome'
 import { useNavigate } from 'react-router-dom'
 
 const RACE_DATE = new Date('2026-04-26T05:00:00-05:00')
@@ -112,8 +111,6 @@ export default function Home() {
       {/* ── Hero card ── */}
       <div className="px-4 pt-8 pb-0">
         <div className="rounded-[20px] overflow-hidden relative" style={{ background: '#FAF7F4' }}>
-          <RunnerHome />
-
           {/* Greeting + logout */}
           <div className="relative z-10 px-5 pt-6 pb-2 flex items-start justify-between">
             <div>

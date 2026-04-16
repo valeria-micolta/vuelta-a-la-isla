@@ -1,8 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
-import RunnerFloating from '../components/RunnerFloating'
-
 export default function Login() {
   const { login } = useAuth()
   const navigate = useNavigate()
@@ -26,9 +24,8 @@ export default function Login() {
   }
 
   return (
-    <div className="app-shell" style={{ background: '#FAF7F4', position: 'relative', overflow: 'hidden' }}>
-      <RunnerFloating />
-      <div className="relative z-10 flex flex-col min-h-dvh px-6 pt-16 pb-10">
+    <div className="app-shell">
+      <div className="flex flex-col min-h-dvh px-6 pt-16 pb-10">
         <div className="mb-10">
           <p className="text-sm text-[rgba(26,22,18,0.5)] font-medium mb-1">Bienvenida 👋</p>
           <h1 className="text-[32px] leading-tight font-normal text-dark">

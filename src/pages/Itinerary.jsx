@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { collection, getDocs, addDoc, serverTimestamp } from 'firebase/firestore'
+import { collection, getDocs, addDoc, deleteDoc, doc, serverTimestamp } from 'firebase/firestore'
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet'
 import L from 'leaflet'
 import { db } from '../firebase'
@@ -73,6 +73,12 @@ export default function Itinerary() {
     } finally {
       setLoading(false)
     }
+  }
+
+  async function handleDeleteEntry(id) {
+    if (!window.confirm('¿Eliminar este evento?')) return
+    await deleteDoc(doc(db, 'itinerary', id))
+    setEntries(prev => prev.filter(e => e.id !== id))
   }
 
   async function handleAddEvent(e) {
@@ -200,12 +206,12 @@ export default function Itinerary() {
                     <div className="text-center py-4 text-[rgba(26,22,18,0.4)] text-[13px]">Sin eventos para este día</div>
                   ) : (
                     dayEntries.map((entry) => (
-                      <div key={entry.id} className="flex gap-3 bg-white rounded-2xl p-3">
+                      <div key={entry.id} className="relative flex gap-3 bg-white rounded-2xl p-3">
                         <div className="flex flex-col items-center pt-0.5">
                           <span className="text-[12px] font-semibold text-[rgba(26,22,18,0.5)] whitespace-nowrap">{entry.time}</span>
                           <div className="flex-1 w-px bg-[#E8E4DE] mt-1" />
                         </div>
-                        <div className="flex-1 min-w-0">
+                        <div className="flex-1 min-w-0 pr-7">
                           <div className="flex items-center gap-1.5">
                             <span>{PIN_EMOJIS[entry.pinType] || '📍'}</span>
                             <p className="font-semibold text-[14px] text-dark">{entry.title}</p>
@@ -220,6 +226,15 @@ export default function Itinerary() {
                           )}
                           {entry.notes && <p className="text-[12px] text-[rgba(26,22,18,0.4)] mt-1 italic">{entry.notes}</p>}
                         </div>
+                        <button
+                          onClick={() => handleDeleteEntry(entry.id)}
+                          className="absolute top-2.5 right-2.5 w-7 h-7 rounded-full flex items-center justify-center"
+                          style={{ background: '#FEE2E2' }}
+                        >
+                          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#DC2626" strokeWidth="2.5">
+                            <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/>
+                          </svg>
+                        </button>
                       </div>
                     ))
                   )}
