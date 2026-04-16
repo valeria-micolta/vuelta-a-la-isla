@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import {
-  collection, query, where, getDocs, addDoc, orderBy, serverTimestamp
+  collection, query, where, getDocs, addDoc, serverTimestamp
 } from 'firebase/firestore'
 import { format, startOfWeek, addDays, isSameDay, parseISO } from 'date-fns'
 import { es } from 'date-fns/locale'
@@ -9,6 +9,7 @@ import { useAuth } from '../contexts/AuthContext'
 import SegmentedControl from '../components/SegmentedControl'
 import Avatar from '../components/Avatar'
 import WorkoutPill from '../components/WorkoutPill'
+import RunnerNature from '../components/RunnerNature'
 
 const TABS = [
   { label: 'Mi plan', value: 'plan' },
@@ -46,10 +47,10 @@ export default function Training() {
     setLoading(true)
     try {
       const [mySnap, usersSnap, allWkSnap] = await Promise.all([
+        // No orderBy to avoid composite index requirement — sort client-side
         getDocs(query(
           collection(db, 'workouts'),
-          where('userId', '==', user.uid),
-          orderBy('date', 'desc')
+          where('userId', '==', user.uid)
         )),
         getDocs(collection(db, 'users')),
         getDocs(query(
@@ -59,6 +60,8 @@ export default function Training() {
       ])
       const my = []
       mySnap.forEach((d) => my.push({ id: d.id, ...d.data() }))
+      // Sort descending by date client-side
+      my.sort((a, b) => b.date.localeCompare(a.date))
       setMyWorkouts(my)
 
       const users = []
@@ -152,7 +155,7 @@ function PlanTab({ weekDays, selectedDate, onSelect, myWorkouts, selectedWorkout
   const workoutDates = new Set(myWorkouts.map((w) => w.date))
 
   return (
-    <div className="px-5">
+    <div className="px-5 relative">
       {/* Weekly strip */}
       <div className="flex gap-1 mb-5 overflow-x-auto no-scrollbar pb-1">
         {weekDays.map((day) => {
@@ -182,6 +185,11 @@ function PlanTab({ weekDays, selectedDate, onSelect, myWorkouts, selectedWorkout
             </button>
           )
         })}
+      </div>
+
+      {/* RunnerNature – decorative, right side */}
+      <div className="absolute top-10 right-0 pointer-events-none z-0" style={{ opacity: 0.88 }}>
+        <RunnerNature width={130} />
       </div>
 
       {/* Selected day card */}
