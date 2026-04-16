@@ -187,10 +187,7 @@ function PlanTab({ weekDays, selectedDate, onSelect, myWorkouts, selectedWorkout
         })}
       </div>
 
-      {/* RunnerNature – decorative, right side */}
-      <div className="absolute top-10 right-0 pointer-events-none z-0" style={{ opacity: 0.88 }}>
-        <RunnerNature width={130} />
-      </div>
+      <RunnerNature />
 
       {/* Selected day card */}
       {loading ? (

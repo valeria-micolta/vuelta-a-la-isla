@@ -27,10 +27,7 @@ export default function Login() {
 
   return (
     <div className="app-shell" style={{ background: '#FAF7F4', position: 'relative', overflow: 'hidden' }}>
-      {/* RunnerFloating illustration – bottom-right decorative */}
-      <div className="absolute bottom-0 right-0 pointer-events-none z-0">
-        <RunnerFloating width={160} style={{ opacity: 0.82 }} />
-      </div>
+      <RunnerFloating />
       <div className="relative z-10 flex flex-col min-h-dvh px-6 pt-16 pb-10">
         <div className="mb-10">
           <p className="text-sm text-[rgba(26,22,18,0.5)] font-medium mb-1">Bienvenida 👋</p>

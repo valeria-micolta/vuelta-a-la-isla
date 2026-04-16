@@ -5,7 +5,6 @@ import { db } from '../firebase'
 import { useAuth } from '../contexts/AuthContext'
 import { formatCOPCompact } from '../utils/formatCOP'
 import Avatar from '../components/Avatar'
-import WorkoutPill from '../components/WorkoutPill'
 import { CardSkeleton } from '../components/Skeleton'
 import RunnerHome from '../components/RunnerHome'
 import { useNavigate } from 'react-router-dom'
@@ -37,7 +36,7 @@ export default function Home() {
   const { user, profile, logout } = useAuth()
   const countdown = useCountdown()
   const [stats, setStats] = useState(null)
-  const [todayWorkouts, setTodayWorkouts] = useState(null)
+  const [teamMembers, setTeamMembers] = useState([])
   const [loading, setLoading] = useState(true)
   const navigate = useNavigate()
 
@@ -50,7 +49,7 @@ export default function Home() {
 
   useEffect(() => {
     loadStats()
-    loadTodayWorkouts()
+    loadTeam()
   }, [])
 
   async function loadStats() {
@@ -84,22 +83,14 @@ export default function Home() {
     }
   }
 
-  async function loadTodayWorkouts() {
+  async function loadTeam() {
     try {
-      const today = format(new Date(), 'yyyy-MM-dd')
-      const usersSnap = await getDocs(collection(db, 'users'))
-      const users = []
-      usersSnap.forEach((d) => users.push({ uid: d.id, ...d.data() }))
-
-      const wkSnap = await getDocs(
-        query(collection(db, 'workouts'), where('date', '==', today))
-      )
-      const workoutsByUser = {}
-      wkSnap.forEach((d) => { const w = d.data(); workoutsByUser[w.userId] = w })
-
-      setTodayWorkouts(users.map((u) => ({ user: u, workout: workoutsByUser[u.uid] || null })))
+      const snap = await getDocs(collection(db, 'users'))
+      const members = []
+      snap.forEach((d) => members.push({ uid: d.id, ...d.data() }))
+      setTeamMembers(members)
     } catch (err) {
-      console.error('loadTodayWorkouts', err)
+      console.error('loadTeam', err)
     } finally {
       setLoading(false)
     }
@@ -118,18 +109,12 @@ export default function Home() {
 
   return (
     <div className="scrollable-content" style={{ background: '#E8C9B0' }}>
-      {/* Unified hero card */}
+      {/* ── Hero card ── */}
       <div className="px-4 pt-8 pb-0">
-        <div
-          className="rounded-[20px] overflow-hidden relative"
-          style={{ background: '#FAF7F4' }}
-        >
-          {/* RunnerHome illustration – decorative, bottom-right */}
-          <div className="absolute bottom-0 right-0 z-0 pointer-events-none">
-            <RunnerHome width={110} style={{ opacity: 0.65 }} />
-          </div>
+        <div className="rounded-[20px] overflow-hidden relative" style={{ background: '#FAF7F4' }}>
+          <RunnerHome />
 
-          {/* Greeting row */}
+          {/* Greeting + logout */}
           <div className="relative z-10 px-5 pt-6 pb-2 flex items-start justify-between">
             <div>
               <p className="text-[13px] text-[rgba(26,22,18,0.5)] font-medium mb-1">{greeting}</p>
@@ -138,7 +123,6 @@ export default function Home() {
                 <span className="font-extrabold">{name}?</span>
               </h1>
             </div>
-            {/* Logout button */}
             <button
               onClick={handleLogout}
               className="mt-1 w-9 h-9 rounded-full flex items-center justify-center shrink-0"
@@ -155,10 +139,7 @@ export default function Home() {
 
           {/* Countdown */}
           <div className="relative z-10 px-5 pb-4">
-            <div
-              className="rounded-[20px] px-4 py-5 flex flex-col items-center gap-2"
-              style={{ background: '#EDD96A' }}
-            >
+            <div className="rounded-[20px] px-4 py-5 flex flex-col items-center gap-2" style={{ background: '#EDD96A' }}>
               <p className="text-[13px] font-semibold text-[rgba(26,22,18,0.65)] text-center">
                 Vuelta a la Isla · 32K
               </p>
@@ -186,62 +167,212 @@ export default function Home() {
           {/* Stat cards */}
           <div className="relative z-10 px-5 pb-6">
             {loading ? (
-              <div className="flex gap-2">
-                <CardSkeleton /><CardSkeleton /><CardSkeleton />
-              </div>
+              <div className="flex gap-2"><CardSkeleton /><CardSkeleton /><CardSkeleton /></div>
             ) : (
               <div className="flex gap-2">
-                <StatCard
-                  bg="#B8C8E0"
-                  label="Gastos"
-                  value={formatCOPCompact(stats?.totalCop || 0)}
-                  sub="COP total"
-                  onClick={() => navigate('/gastos')}
-                />
-                <StatCard
-                  bg="#A8D4CC"
-                  label="Entrenos"
-                  value={<><span className="font-bold">{stats?.doneWorkouts || 0}</span><span className="text-xl font-normal">/7</span></>}
-                  sub="esta semana"
-                  onClick={() => navigate('/entreno')}
-                />
-                <StatCard
-                  bg="#E8C0D0"
-                  label="Maleta"
-                  value={<><span className="font-bold">{stats?.packPct || 0}</span><span className="text-xl font-normal">%</span></>}
-                  sub="empacado"
-                  onClick={() => navigate('/maleta')}
-                />
+                <StatCard bg="#B8C8E0" label="Gastos" value={formatCOPCompact(stats?.totalCop || 0)} sub="COP total" onClick={() => navigate('/gastos')} />
+                <StatCard bg="#A8D4CC" label="Entrenos" value={<><span className="font-bold">{stats?.doneWorkouts || 0}</span><span className="text-xl font-normal">/7</span></>} sub="esta semana" onClick={() => navigate('/entreno')} />
+                <StatCard bg="#E8C0D0" label="Maleta" value={<><span className="font-bold">{stats?.packPct || 0}</span><span className="text-xl font-normal">%</span></>} sub="empacado" onClick={() => navigate('/maleta')} />
               </div>
             )}
           </div>
         </div>
       </div>
 
-      {/* Today's Workouts */}
-      <div className="px-4 pt-5 pb-2">
-        <div className="flex items-center justify-between mb-3">
-          <p className="font-bold text-[16px] text-dark">Entrenamiento de hoy</p>
-          <button
-            onClick={() => navigate('/entreno')}
-            className="flex items-center gap-1 text-[13px] font-semibold"
-            style={{ color: '#C85C3E' }}
-          >
-            Ver todos
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-              <polyline points="9 18 15 12 9 6" />
-            </svg>
-          </button>
-        </div>
-
-        <div className="flex flex-col gap-2">
-          {loading
-            ? [1, 2, 3].map((i) => (
-                <div key={i} className="h-[66px] bg-[#FAF7F4] rounded-2xl animate-pulse" />
-              ))
-            : todayWorkouts?.map(({ user: u, workout }) => (
-                <WorkoutRow key={u.uid} user={u} workout={workout} isSelf={u.uid === user.uid} />
+      {/* ── El equipo ── */}
+      <div className="px-4 pt-5">
+        <p className="text-[13px] text-[rgba(26,22,18,0.5)] font-semibold uppercase tracking-wider mb-3">
+          El equipo 🏃‍♀️
+        </p>
+        <div className="rounded-[20px] px-5 py-4" style={{ background: '#FAF7F4' }}>
+          {loading ? (
+            <div className="flex gap-4">
+              {[1,2,3,4].map(i => (
+                <div key={i} className="flex flex-col items-center gap-1.5">
+                  <div className="w-9 h-9 rounded-full bg-[#E8E4DE] animate-pulse" />
+                  <div className="w-10 h-2.5 rounded bg-[#E8E4DE] animate-pulse" />
+                </div>
               ))}
+            </div>
+          ) : (
+            <div className="flex gap-5 flex-wrap">
+              {teamMembers.map((u) => (
+                <div key={u.uid} className="flex flex-col items-center gap-1.5">
+                  <Avatar name={u.name} color={u.avatarColor} size={36} />
+                  <span className="text-[11px] font-medium text-[rgba(26,22,18,0.65)] text-center leading-tight max-w-[48px] truncate">
+                    {u.name?.split(' ')[0]}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* ── Vuelos ── */}
+      <div className="px-4 pt-5 pb-6">
+        <p className="text-[13px] text-[rgba(26,22,18,0.5)] font-semibold uppercase tracking-wider mb-3">
+          Vuelos ✈️
+        </p>
+        <FlightCard />
+      </div>
+    </div>
+  )
+}
+
+function FlightCard() {
+  const [tab, setTab] = useState('ida')
+
+  return (
+    <div className="rounded-[20px] overflow-hidden" style={{ background: '#FAF7F4' }}>
+      {/* Tabs */}
+      <div className="flex p-1.5 gap-1" style={{ background: '#F1F0F5' }}>
+        {['ida', 'vuelta'].map((t) => (
+          <button
+            key={t}
+            onClick={() => setTab(t)}
+            className="flex-1 py-2 rounded-[14px] text-[13px] font-semibold capitalize transition-all"
+            style={{
+              background: tab === t ? '#EDD96A' : 'transparent',
+              color: tab === t ? '#1A1612' : 'rgba(26,22,18,0.45)',
+            }}
+          >
+            {t === 'ida' ? 'Ida' : 'Vuelta'}
+          </button>
+        ))}
+      </div>
+
+      <div className="px-5 py-5">
+        {tab === 'ida' ? <OutboundFlight /> : <ReturnFlight />}
+      </div>
+    </div>
+  )
+}
+
+function OutboundFlight() {
+  return (
+    <div>
+      {/* Route */}
+      <div className="flex items-center justify-between mb-4">
+        <div className="text-center">
+          <p className="text-[32px] font-extrabold text-dark leading-none">CLO</p>
+          <p className="text-[11px] text-[rgba(26,22,18,0.5)] mt-0.5">Cali</p>
+        </div>
+        <div className="flex flex-col items-center gap-1 flex-1 px-3">
+          <div className="flex items-center w-full gap-1">
+            <div className="flex-1 h-px" style={{ background: 'rgba(26,22,18,0.15)' }} />
+            <span className="text-[16px]">✈️</span>
+            <div className="flex-1 h-px" style={{ background: 'rgba(26,22,18,0.15)' }} />
+          </div>
+          <p className="text-[10px] text-[rgba(26,22,18,0.4)] font-medium">LATAM</p>
+        </div>
+        <div className="text-center">
+          <p className="text-[32px] font-extrabold text-dark leading-none">ADZ</p>
+          <p className="text-[11px] text-[rgba(26,22,18,0.5)] mt-0.5">San Andrés</p>
+        </div>
+      </div>
+
+      {/* Departure */}
+      <div className="rounded-2xl p-3.5 mb-2" style={{ background: '#F1F0F5' }}>
+        <div className="flex items-start justify-between">
+          <div>
+            <p className="text-[11px] font-semibold text-[rgba(26,22,18,0.4)] uppercase tracking-wider mb-0.5">Salida</p>
+            <p className="text-[28px] font-extrabold text-dark leading-none">10:20 PM</p>
+            <p className="text-[13px] text-[rgba(26,22,18,0.6)] mt-1">Jue 23 Abril · Cali (CLO)</p>
+          </div>
+          <div className="text-right">
+            <span
+              className="text-[12px] font-bold px-2.5 py-1 rounded-full"
+              style={{ background: '#EDD96A', color: '#1A1612' }}
+            >
+              LA4373
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* Layover */}
+      <div className="flex items-center gap-2 px-1 py-2 mb-2">
+        <div className="w-2 h-2 rounded-full shrink-0" style={{ background: '#E8C0D0', border: '1.5px solid rgba(26,22,18,0.2)' }} />
+        <div className="flex-1 border-t border-dashed" style={{ borderColor: 'rgba(26,22,18,0.15)' }} />
+        <div className="shrink-0 px-3 py-1.5 rounded-2xl text-center" style={{ background: '#E8C0D0' }}>
+          <p className="text-[11px] font-bold text-dark">Escala CTG</p>
+          <p className="text-[10px] text-[rgba(26,22,18,0.6)]">8h 18min · LA4365</p>
+        </div>
+        <div className="flex-1 border-t border-dashed" style={{ borderColor: 'rgba(26,22,18,0.15)' }} />
+        <div className="w-2 h-2 rounded-full shrink-0" style={{ background: '#A8D4CC', border: '1.5px solid rgba(26,22,18,0.2)' }} />
+      </div>
+
+      {/* Arrival */}
+      <div className="rounded-2xl p-3.5" style={{ background: '#F1F0F5' }}>
+        <div className="flex items-start justify-between">
+          <div>
+            <p className="text-[11px] font-semibold text-[rgba(26,22,18,0.4)] uppercase tracking-wider mb-0.5">Llegada</p>
+            <p className="text-[28px] font-extrabold text-dark leading-none">9:33 AM</p>
+            <p className="text-[13px] text-[rgba(26,22,18,0.6)] mt-1">Vie 24 Abril · San Andrés (ADZ)</p>
+          </div>
+          <div className="text-right">
+            <span className="text-[11px] text-[rgba(26,22,18,0.4)] font-medium">+1 día</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function ReturnFlight() {
+  return (
+    <div>
+      {/* Route */}
+      <div className="flex items-center justify-between mb-4">
+        <div className="text-center">
+          <p className="text-[32px] font-extrabold text-dark leading-none">ADZ</p>
+          <p className="text-[11px] text-[rgba(26,22,18,0.5)] mt-0.5">San Andrés</p>
+        </div>
+        <div className="flex flex-col items-center gap-1 flex-1 px-3">
+          <div className="flex items-center w-full gap-1">
+            <div className="flex-1 h-px" style={{ background: 'rgba(26,22,18,0.15)' }} />
+            <span className="text-[16px]">✈️</span>
+            <div className="flex-1 h-px" style={{ background: 'rgba(26,22,18,0.15)' }} />
+          </div>
+          <p className="text-[10px] text-[rgba(26,22,18,0.4)] font-medium">LATAM</p>
+        </div>
+        <div className="text-center">
+          <p className="text-[32px] font-extrabold text-dark leading-none">CLO</p>
+          <p className="text-[11px] text-[rgba(26,22,18,0.5)] mt-0.5">Cali</p>
+        </div>
+      </div>
+
+      {/* Departure */}
+      <div className="rounded-2xl p-3.5 mb-2" style={{ background: '#F1F0F5' }}>
+        <div className="flex items-start justify-between">
+          <div>
+            <p className="text-[11px] font-semibold text-[rgba(26,22,18,0.4)] uppercase tracking-wider mb-0.5">Salida</p>
+            <p className="text-[28px] font-extrabold text-dark leading-none">9:28 PM</p>
+            <p className="text-[13px] text-[rgba(26,22,18,0.6)] mt-1">Lun 27 Abril · San Andrés (ADZ)</p>
+          </div>
+          <div className="text-right">
+            <span
+              className="text-[12px] font-bold px-2.5 py-1 rounded-full"
+              style={{ background: '#EDD96A', color: '#1A1612' }}
+            >
+              LA4357
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* Arrival */}
+      <div className="rounded-2xl p-3.5" style={{ background: '#F1F0F5' }}>
+        <div className="flex items-start justify-between">
+          <div>
+            <p className="text-[11px] font-semibold text-[rgba(26,22,18,0.4)] uppercase tracking-wider mb-0.5">Llegada</p>
+            <p className="text-[28px] font-extrabold text-dark leading-none">11:28 PM</p>
+            <p className="text-[13px] text-[rgba(26,22,18,0.6)] mt-1">Lun 27 Abril · Cali (CLO)</p>
+          </div>
+          <div>
+            <span className="text-[11px] text-[rgba(26,22,18,0.4)] font-medium">2h vuelo</span>
+          </div>
         </div>
       </div>
     </div>
@@ -259,39 +390,5 @@ function StatCard({ bg, label, value, sub, onClick }) {
       <p className="text-[26px] leading-tight text-dark text-center font-bold">{value}</p>
       <p className="text-[11px] text-[rgba(26,22,18,0.55)] text-center">{sub}</p>
     </button>
-  )
-}
-
-function WorkoutRow({ user: u, workout, isSelf }) {
-  const isDone = workout?.actualKm || workout?.durationMin
-  const dotColor = !workout ? '#C8D8B0' : workout.type === 'Descanso' ? '#C8D8B0' : isDone ? '#6BBF6B' : '#EDD96A'
-  const detail = workout
-    ? workout.type === 'Descanso' ? null
-    : workout.plannedKm ? `${workout.plannedKm}km`
-    : workout.plannedDuration ? `${workout.plannedDuration}m`
-    : null
-    : null
-
-  return (
-    <div
-      className="flex items-center justify-between p-3 rounded-2xl"
-      style={{
-        background: isSelf ? '#FFFAED' : '#FAF7F4',
-        border: isSelf ? '1.5px solid #EDD96A' : '1.5px solid rgba(26,22,18,0.06)',
-      }}
-    >
-      <div className="flex items-center gap-2.5 min-w-0">
-        <Avatar name={u.name} color={u.avatarColor} size={36} />
-        <span className="font-medium text-[15px] text-dark truncate">{u.name}</span>
-      </div>
-      <div className="flex items-center gap-2 shrink-0">
-        {workout ? (
-          <WorkoutPill type={workout.type} detail={detail} />
-        ) : (
-          <span className="text-[13px] text-[rgba(26,22,18,0.4)]">Sin plan</span>
-        )}
-        <div className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: dotColor }} />
-      </div>
-    </div>
   )
 }

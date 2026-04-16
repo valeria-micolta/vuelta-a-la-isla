@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { collection, getDocs, addDoc, query, orderBy, serverTimestamp } from 'firebase/firestore'
+import { collection, getDocs, addDoc, serverTimestamp } from 'firebase/firestore'
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet'
 import L from 'leaflet'
 import { db } from '../firebase'
@@ -59,12 +59,17 @@ export default function Itinerary() {
   async function loadEntries() {
     setLoading(true)
     try {
-      const snap = await getDocs(
-        query(collection(db, 'itinerary'), orderBy('day'), orderBy('time'))
-      )
+      const snap = await getDocs(collection(db, 'itinerary'))
       const data = []
       snap.forEach((d) => data.push({ id: d.id, ...d.data() }))
+      // Sort client-side to avoid composite index requirement
+      data.sort((a, b) => {
+        if (a.day !== b.day) return a.day.localeCompare(b.day)
+        return (a.time || '').localeCompare(b.time || '')
+      })
       setEntries(data)
+    } catch (err) {
+      console.error('loadEntries', err)
     } finally {
       setLoading(false)
     }
@@ -81,8 +86,8 @@ export default function Itinerary() {
         title: form.title.trim(),
         location: form.location.trim() || null,
         notes: form.notes.trim() || null,
-        lat: form.lat ? Number(form.lat) : null,
-        lng: form.lng ? Number(form.lng) : null,
+        lat: form.lat ? parseFloat(form.lat) : null,
+        lng: form.lng ? parseFloat(form.lng) : null,
         pinType: form.pinType,
         createdAt: serverTimestamp(),
       })
