@@ -9,7 +9,7 @@ import WorkoutPill from '../components/WorkoutPill'
 import { CardSkeleton } from '../components/Skeleton'
 import { useNavigate } from 'react-router-dom'
 
-const RACE_DATE = new Date('2025-04-26T07:00:00-05:00')
+const RACE_DATE = new Date('2026-04-26T05:00:00-05:00')
 
 function useCountdown() {
   const [timeLeft, setTimeLeft] = useState(getTimeLeft())
@@ -121,40 +121,47 @@ export default function Home() {
 
   return (
     <div className="scrollable-content">
-      <div className="px-5 pt-12 pb-4">
-        <p className="text-[13px] text-[rgba(26,22,18,0.5)] font-medium mb-1">{greeting}</p>
-        <h1 className="text-[32px] leading-tight text-dark">
+      {/* Hero area with color wash */}
+      <div className="relative overflow-hidden px-5 pt-12 pb-6 mb-2" style={{ background: 'linear-gradient(160deg, #F5E6D8 0%, #FAF7F4 100%)' }}>
+        {/* Decorative blobs */}
+        <div className="absolute top-0 right-0 w-32 h-32 rounded-full opacity-30" style={{ background: '#EB7D62', transform: 'translate(40%, -40%)' }} />
+        <div className="absolute bottom-0 left-0 w-24 h-24 rounded-full opacity-20" style={{ background: '#EDD96A', transform: 'translate(-30%, 30%)' }} />
+
+        <p className="relative text-[13px] text-[rgba(26,22,18,0.5)] font-semibold mb-1 uppercase tracking-wider">{greeting}</p>
+        <h1 className="relative text-[34px] leading-tight text-dark font-extrabold">
           Lista para correr,{' '}
-          <span className="font-semibold">{name}?</span>
+          <span className="text-[#C24E3A]">{name}?</span>
         </h1>
       </div>
 
       {/* Countdown Card */}
       <div className="px-5 mb-4">
         <div
-          className="rounded-[28px] px-4 py-6 flex flex-col items-center gap-2"
-          style={{ background: '#EDD96A' }}
+          className="rounded-[28px] px-4 py-6 flex flex-col items-center gap-2 relative overflow-hidden"
+          style={{ background: '#C24E3A' }}
         >
-          <p className="text-[15px] font-medium text-[rgba(26,22,18,0.7)] text-center">
+          {/* Decorative pill accent */}
+          <div className="absolute top-0 right-0 w-40 h-40 rounded-full opacity-10" style={{ background: '#fff', transform: 'translate(30%, -30%)' }} />
+          <p className="relative text-[14px] font-bold text-white/80 text-center uppercase tracking-wider">
             Vuelta a la Isla · 32K
           </p>
-          <div className="flex items-baseline gap-1 text-[64px] font-medium text-dark leading-none">
+          <div className="relative flex items-baseline gap-1 text-[64px] font-extrabold text-white leading-none">
             <span>{pad(countdown.days)}</span>
-            <span className="text-[rgba(26,22,18,0.4)] font-normal">:</span>
+            <span className="text-white/40 font-normal">:</span>
             <span>{pad(countdown.hours)}</span>
-            <span className="text-[rgba(26,22,18,0.4)] font-normal">:</span>
+            <span className="text-white/40 font-normal">:</span>
             <span>{pad(countdown.minutes)}</span>
-            <span className="text-[rgba(26,22,18,0.4)] font-normal text-[40px]">:</span>
+            <span className="text-white/40 font-normal text-[40px]">:</span>
             <span className="text-[40px]">{pad(countdown.seconds)}</span>
           </div>
-          <div className="flex gap-1 w-full text-[13px] text-[rgba(26,22,18,0.6)] text-center">
+          <div className="relative flex gap-1 w-full text-[13px] text-white/60 text-center font-medium">
             <span className="flex-1">días</span>
             <span className="flex-1">horas</span>
             <span className="flex-1">min</span>
             <span className="flex-1">seg</span>
           </div>
-          <p className="text-[13px] text-[rgba(26,22,18,0.6)] mt-1">
-            Domingo 26 de Abril
+          <p className="relative text-[13px] text-white/60 mt-1 font-medium">
+            Domingo 26 de Abril, 2026 · 5:00 AM
           </p>
         </div>
       </div>
@@ -170,23 +177,26 @@ export default function Home() {
         ) : (
           <div className="flex gap-2">
             <StatCard
-              bg="#B8C8E0"
+              bg="#4A86E8"
+              textColor="#fff"
               label="Gastos"
               value={formatCOPCompact(stats?.totalCop || 0)}
               sub="COP total"
               onClick={() => navigate('/gastos')}
             />
             <StatCard
-              bg="#A8D4CC"
+              bg="#EB7D62"
+              textColor="#fff"
               label="Entrenos"
-              value={<><span className="font-semibold">{stats?.doneWorkouts || 0}</span><span className="text-xl font-normal">/7</span></>}
+              value={<><span className="font-extrabold">{stats?.doneWorkouts || 0}</span><span className="text-xl font-normal">/7</span></>}
               sub="esta semana"
               onClick={() => navigate('/entreno')}
             />
             <StatCard
-              bg="#E8C0D0"
+              bg="#7B5EA7"
+              textColor="#fff"
               label="Maleta"
-              value={<><span className="font-semibold">{stats?.packPct || 0}</span><span className="text-xl font-normal">%</span></>}
+              value={<><span className="font-extrabold">{stats?.packPct || 0}</span><span className="text-xl font-normal">%</span></>}
               sub="empacado"
               onClick={() => navigate('/maleta')}
             />
@@ -197,10 +207,10 @@ export default function Home() {
       {/* Today's Workouts */}
       <div className="px-5">
         <div className="flex items-center justify-between mb-3">
-          <p className="font-medium text-[15px] text-dark">Entrenamiento de hoy</p>
+          <p className="font-bold text-[16px] text-dark">Entrenamiento de hoy</p>
           <button
             onClick={() => navigate('/entreno')}
-            className="flex items-center gap-1 text-[13px] font-medium"
+            className="flex items-center gap-1 text-[13px] font-semibold"
             style={{ color: '#EB7D62' }}
           >
             Ver Todos
@@ -229,16 +239,19 @@ export default function Home() {
   )
 }
 
-function StatCard({ bg, label, value, sub, onClick }) {
+function StatCard({ bg, textColor = '#1A1612', label, value, sub, onClick }) {
+  const subColor = textColor === '#fff' ? 'rgba(255,255,255,0.65)' : 'rgba(26,22,18,0.6)'
+  const labelColor = textColor === '#fff' ? 'rgba(255,255,255,0.75)' : 'rgba(26,22,18,0.7)'
   return (
     <button
       onClick={onClick}
-      className="flex-1 flex flex-col items-center justify-center px-3 py-5 rounded-[28px] gap-1 min-w-0"
+      className="flex-1 flex flex-col items-center justify-center px-3 py-5 rounded-[28px] gap-1 min-w-0 relative overflow-hidden"
       style={{ background: bg }}
     >
-      <p className="text-[12px] font-medium text-[rgba(26,22,18,0.7)] text-center">{label}</p>
-      <p className="text-[28px] leading-tight text-dark text-center">{value}</p>
-      <p className="text-[11px] text-[rgba(26,22,18,0.6)] text-center">{sub}</p>
+      <div className="absolute top-0 right-0 w-16 h-16 rounded-full opacity-10" style={{ background: '#fff', transform: 'translate(30%, -30%)' }} />
+      <p className="relative text-[12px] font-semibold text-center" style={{ color: labelColor }}>{label}</p>
+      <p className="relative text-[28px] leading-tight text-center font-bold" style={{ color: textColor }}>{value}</p>
+      <p className="relative text-[11px] text-center" style={{ color: subColor }}>{sub}</p>
     </button>
   )
 }

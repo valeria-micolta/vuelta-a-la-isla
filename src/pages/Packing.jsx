@@ -90,6 +90,18 @@ export default function Packing() {
     await loadData()
   }
 
+  async function createRaceItem(name) {
+    await addDoc(collection(db, 'packingItems'), {
+      userId: user.uid,
+      name,
+      isChecked: true,
+      isShared: true,
+      category: 'race',
+      createdAt: serverTimestamp(),
+    })
+    await loadData()
+  }
+
   // Overall progress for current user
   const myAll = allItems.filter((i) => i.userId === user.uid)
   const myChecked = myAll.filter((i) => i.isChecked).length
@@ -142,6 +154,7 @@ export default function Packing() {
           currentUid={user.uid}
           loading={loading}
           onToggle={toggleItem}
+          onCreateAndToggle={createRaceItem}
         />
       )}
       {tab === 'grupo' && (
@@ -226,16 +239,21 @@ function MiListaTab({ items, loading, newItem, onNewItem, onAdd, onToggle, onDel
   )
 }
 
-function CarreraTab({ raceItems, currentUid, loading, onToggle }) {
-  const myChecked = new Set(
-    raceItems.filter((i) => i.userId === currentUid && i.isChecked).map((i) => i.name)
-  )
-
+function CarreraTab({ raceItems, currentUid, loading, onToggle, onCreateAndToggle }) {
   if (loading) return (
     <div className="px-5 flex flex-col gap-2">
       {[1,2,3,4,5,6,7,8].map(i => <div key={i} className="h-12 bg-[#F1F0F5] rounded-2xl animate-pulse" />)}
     </div>
   )
+
+  function handleTap(name) {
+    const myItem = raceItems.find((i) => i.userId === currentUid && i.name === name)
+    if (myItem) {
+      onToggle(myItem)
+    } else {
+      onCreateAndToggle(name)
+    }
+  }
 
   return (
     <div className="px-5 flex flex-col gap-2">
@@ -253,7 +271,7 @@ function CarreraTab({ raceItems, currentUid, loading, onToggle }) {
             className="flex items-center gap-3 bg-[#F1F0F5] rounded-2xl px-4 py-3"
           >
             <button
-              onClick={() => myItem && onToggle(myItem)}
+              onClick={() => handleTap(name)}
               className="w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 transition-all"
               style={{
                 borderColor: isChecked ? '#EDD96A' : 'rgba(26,22,18,0.2)',

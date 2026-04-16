@@ -14,7 +14,7 @@ export default function BottomNav() {
       <div
         className="mx-2 mb-2 flex items-stretch rounded-2xl overflow-hidden"
         style={{
-          background: 'rgba(241,240,245,0.85)',
+          background: 'rgba(241,240,245,0.92)',
           backdropFilter: 'blur(12px)',
           boxShadow: '0 4px 24px rgba(0,0,0,0.10)',
         }}
@@ -24,30 +24,31 @@ export default function BottomNav() {
             key={path}
             to={path}
             end={path === '/'}
-            className={({ isActive }) =>
-              `flex flex-1 flex-col items-center gap-1 py-3 px-1 transition-all duration-150 ${
-                isActive ? 'rounded-2xl' : ''
-              }`
-            }
-            style={({ isActive }) =>
-              isActive ? { background: '#EDD96A' } : {}
-            }
+            className="flex flex-1 flex-col items-center justify-center py-2 px-1 transition-all duration-150 relative"
           >
             {({ isActive }) => (
               <>
-                <Icon
-                  className="w-6 h-6"
-                  style={{ color: isActive ? '#1A1612' : 'rgba(26,22,18,0.5)' }}
-                />
-                <span
-                  className="text-[11px] leading-none"
-                  style={{
-                    fontWeight: isActive ? 600 : 500,
-                    color: isActive ? '#1A1612' : 'rgba(26,22,18,0.5)',
-                  }}
-                >
-                  {label}
-                </span>
+                {isActive && (
+                  <div
+                    className="absolute inset-x-1 inset-y-1 rounded-xl"
+                    style={{ background: '#EDD96A' }}
+                  />
+                )}
+                <div className="relative z-10 flex flex-col items-center gap-0.5 py-1">
+                  <Icon
+                    className="w-5 h-5"
+                    style={{ color: isActive ? '#1A1612' : 'rgba(26,22,18,0.45)' }}
+                  />
+                  <span
+                    className="text-[10px] leading-none"
+                    style={{
+                      fontWeight: isActive ? 700 : 500,
+                      color: isActive ? '#1A1612' : 'rgba(26,22,18,0.45)',
+                    }}
+                  >
+                    {label}
+                  </span>
+                </div>
               </>
             )}
           </NavLink>
